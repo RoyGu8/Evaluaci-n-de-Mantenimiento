@@ -1,0 +1,217 @@
+{
+  "dataset_summary": {
+    "n_rows": 10000,
+    "n_cols": 14,
+    "missing_values_total": 0,
+    "missing_by_column": {
+      "UDI": 0,
+      "Product ID": 0,
+      "Type": 0,
+      "Air temperature [K]": 0,
+      "Process temperature [K]": 0,
+      "Rotational speed [rpm]": 0,
+      "Torque [Nm]": 0,
+      "Tool wear [min]": 0,
+      "Machine failure": 0,
+      "TWF": 0,
+      "HDF": 0,
+      "PWF": 0,
+      "OSF": 0,
+      "RNF": 0
+    },
+    "duplicate_rows": 0,
+    "duplicate_udi": 0,
+    "duplicate_product_id": 0,
+    "target_counts": {
+      "0": 9661,
+      "1": 339
+    },
+    "target_pct": {
+      "0": 96.61,
+      "1": 3.39
+    },
+    "type_counts": {
+      "L": 6000,
+      "M": 2997,
+      "H": 1003
+    },
+    "type_failure_rates": {
+      "H": 2.09,
+      "L": 3.92,
+      "M": 2.77
+    },
+    "train_size": 8000,
+    "test_size": 2000,
+    "train_failures": 271,
+    "test_failures": 68
+  },
+  "features": [
+    "Type",
+    "Air temperature [K]",
+    "Process temperature [K]",
+    "Rotational speed [rpm]",
+    "Torque [Nm]",
+    "Tool wear [min]"
+  ],
+  "numeric_features": [
+    "Air temperature [K]",
+    "Process temperature [K]",
+    "Rotational speed [rpm]",
+    "Torque [Nm]",
+    "Tool wear [min]"
+  ],
+  "target": "Machine failure",
+  "excluded_columns": [
+    "UDI",
+    "Product ID",
+    "TWF",
+    "HDF",
+    "PWF",
+    "OSF",
+    "RNF"
+  ],
+  "encoded_feature_names": [
+    "Type_H",
+    "Type_L",
+    "Type_M",
+    "Air temperature [K]",
+    "Process temperature [K]",
+    "Rotational speed [rpm]",
+    "Torque [Nm]",
+    "Tool wear [min]"
+  ],
+  "model_params": {
+    "n_estimators": 300,
+    "class_weight": "balanced",
+    "min_samples_leaf": 2,
+    "random_state": 42,
+    "n_jobs": -1
+  },
+  "cv_comparison": {
+    "baseline_unbalanced": {
+      "accuracy": 0.9803,
+      "precision": 0.8771,
+      "recall": 0.4872,
+      "f1": 0.6241
+    },
+    "balanced_final": {
+      "accuracy": 0.9732,
+      "precision": 0.5841,
+      "recall": 0.7453,
+      "f1": 0.654
+    }
+  },
+  "test_metrics": {
+    "accuracy": 0.974,
+    "precision_failure": 0.5889,
+    "recall_failure": 0.7794,
+    "f1_failure": 0.6709,
+    "precision_normal": 0.9921,
+    "recall_normal": 0.9808,
+    "f1_normal": 0.9865,
+    "macro_f1": 0.8287,
+    "weighted_f1": 0.9757,
+    "roc_auc": 0.962,
+    "pr_auc": 0.7595,
+    "confusion_matrix": {
+      "tn": 1895,
+      "fp": 37,
+      "fn": 15,
+      "tp": 53
+    }
+  },
+  "feature_importances": [
+    {
+      "feature": "Torque [Nm]",
+      "importance": 0.3196
+    },
+    {
+      "feature": "Rotational speed [rpm]",
+      "importance": 0.2921
+    },
+    {
+      "feature": "Tool wear [min]",
+      "importance": 0.2065
+    },
+    {
+      "feature": "Air temperature [K]",
+      "importance": 0.0989
+    },
+    {
+      "feature": "Process temperature [K]",
+      "importance": 0.0662
+    },
+    {
+      "feature": "Type_L",
+      "importance": 0.0088
+    },
+    {
+      "feature": "Type_M",
+      "importance": 0.0054
+    },
+    {
+      "feature": "Type_H",
+      "importance": 0.0025
+    }
+  ],
+  "verified_test_cases": [
+    {
+      "title": "Caso 1 · Operación normal (Sin falla)",
+      "description": "Registro real de operación estable con bajo desgaste y parámetros nominales.",
+      "udi": 2101,
+      "product_id": "M16960",
+      "actual_failure": 0,
+      "actual_failure_modes": [],
+      "verified_predicted_class": 0,
+      "verified_failure_probability": 0.003,
+      "inputs": {
+        "Type": "M",
+        "Air temperature [K]": 299.3,
+        "Process temperature [K]": 309.3,
+        "Rotational speed [rpm]": 1471,
+        "Torque [Nm]": 46.0,
+        "Tool wear [min]": 42
+      }
+    },
+    {
+      "title": "Caso 2 · Falla crítica detectada",
+      "description": "Registro real de falla mecánica con alta exigencia operativa (tipo L).",
+      "udi": 1392,
+      "product_id": "L48571",
+      "actual_failure": 1,
+      "actual_failure_modes": [
+        "PWF"
+      ],
+      "verified_predicted_class": 1,
+      "verified_failure_probability": 0.9407,
+      "inputs": {
+        "Type": "L",
+        "Air temperature [K]": 298.9,
+        "Process temperature [K]": 310.2,
+        "Rotational speed [rpm]": 2737,
+        "Torque [Nm]": 8.8,
+        "Tool wear [min]": 142
+      }
+    },
+    {
+      "title": "Caso 3 · Alerta preventiva en pieza M/H",
+      "description": "Registro real de falla en lote de mayor calidad con probabilidad de alerta confirmada.",
+      "udi": 3807,
+      "product_id": "M18666",
+      "actual_failure": 1,
+      "actual_failure_modes": [
+        "HDF"
+      ],
+      "verified_predicted_class": 1,
+      "verified_failure_probability": 0.513,
+      "inputs": {
+        "Type": "M",
+        "Air temperature [K]": 302.3,
+        "Process temperature [K]": 310.9,
+        "Rotational speed [rpm]": 1360,
+        "Torque [Nm]": 44.0,
+        "Tool wear [min]": 67
+      }
+    }
+  ]
+}
