@@ -1,5 +1,7 @@
 # Sistema Inteligente de Evaluación de Mantenimiento Preventivo en Fresadoras Industriales CNC
 
+**Autor:** Roy Gustavo Narvaez Aruquipa · **Asignatura:** Tecnologías Emergentes I (Unidad 4: Fundamentos de Machine Learning)
+
 Proyecto académico completo desarrollado bajo la metodología **CRISP-ML(Q)** con **Python**, **Scikit-learn** y **Streamlit**, utilizando exclusivamente el conjunto de datos real **AI4I 2020 Predictive Maintenance Dataset** (UCI Machine Learning Repository) para estimar el riesgo de falla y orientar decisiones de mantenimiento preventivo.
 
 ---

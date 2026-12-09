@@ -24,10 +24,10 @@ render_hero(
     badge="CRISP-ML(Q) · Fase 5 · Despliegue Operativo CNC",
     title="Evaluación del estado operativo de la maquinaria",
     subtitle=(
-        "Panel interactivo conectado al modelo Random Forest entrenado para estimar el riesgo de falla "
-        "en fresadoras CNC y recomendar acciones concretas de mantenimiento preventivo."
+        "Introduce los parámetros de operación de una fresadora CNC o carga uno de los registros reales "
+        "de AI4I 2020 para estimar el riesgo de falla y obtener la recomendación de mantenimiento preventivo."
     ),
-    tags=["Modelo Real: modelo_fallas.pkl", "6 Variables Físicas", "Semáforo Preventivo"],
+    tags=["Modelo: modelo_fallas.pkl", "6 variables físicas", "3 niveles de riesgo"],
 )
 
 render_crisp_stepper(active_phase=5)
@@ -78,9 +78,8 @@ def classify_maintenance_risk(risk_score: float) -> dict[str, str]:
         return {
             "level": "Riesgo elevado",
             "panel_class": "high",
-            "accent_color": "#DC2626",
+            "accent_color": "#B91C1C",
             "title_color": "#991B1B",
-            "icon": "🚨",
             "action": "Se recomienda programar una inspección técnica y mantenimiento preventivo.",
             "meaning": (
                 "Las condiciones actuales presentan una alta similitud con registros históricos que derivaron en falla mecánica. "
@@ -95,9 +94,8 @@ def classify_maintenance_risk(risk_score: float) -> dict[str, str]:
         return {
             "level": "Riesgo moderado",
             "panel_class": "mod",
-            "accent_color": "#D97706",
+            "accent_color": "#B45309",
             "title_color": "#92400E",
-            "icon": "⚠️",
             "action": "Se recomienda revisar las condiciones operativas y planificar una inspección.",
             "meaning": (
                 "El equipo muestra señales intermedias de exigencia térmica o mecánica respecto al histórico normal. "
@@ -111,9 +109,8 @@ def classify_maintenance_risk(risk_score: float) -> dict[str, str]:
     return {
         "level": "Riesgo bajo",
         "panel_class": "low",
-        "accent_color": "#059669",
+        "accent_color": "#047857",
         "title_color": "#065F46",
-        "icon": "✅",
         "action": "No se identifica una señal elevada de falla; continuar con el mantenimiento preventivo programado.",
         "meaning": (
             "Los valores ingresados se ubican dentro de patrones operativos históricamente estables. "
@@ -136,7 +133,6 @@ def build_risk_gauge_svg(risk_score: float, risk_info: dict[str, str]) -> str:
     ny = cy - (r - 12.0) * math.sin(angle_rad)
     accent = risk_info["accent_color"]
 
-    # Coordenadas exactas de las 3 bandas: 0-30% (180°->126°), 30-70% (126°->54°), 70-100% (54°->0°)
     def arc_point(deg: float) -> tuple[float, float]:
         rad = math.radians(deg)
         return cx + r * math.cos(rad), cy - r * math.sin(rad)
@@ -147,24 +143,24 @@ def build_risk_gauge_svg(risk_score: float, risk_info: dict[str, str]) -> str:
     p100 = arc_point(0)
 
     return f"""
-    <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-radius:14px; padding:1rem 1.1rem; text-align:center; box-shadow:0 4px 14px rgba(11,25,44,0.04);">
-        <div style="font-size:0.74rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:#64748B; margin-bottom:0.25rem;">
-            Indicador Gráfico de Riesgo
+    <div style="background:#FFFFFF; border:1px solid #DCE3EC; border-radius:8px; padding:1rem 1.1rem; text-align:center;">
+        <div style="font-family:'JetBrains Mono',monospace; font-size:0.70rem; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:#64748B; margin-bottom:0.25rem;">
+            Indicador de Riesgo
         </div>
-        <svg viewBox="0 0 260 155" style="width:100%; max-width:260px; height:auto; display:block; margin:0 auto;">
-            <path d="M {p0[0]:.1f} {p0[1]:.1f} A {r} {r} 0 0 1 {p30[0]:.1f} {p30[1]:.1f}" fill="none" stroke="#10B981" stroke-width="18" stroke-linecap="butt"/>
-            <path d="M {p30[0]:.1f} {p30[1]:.1f} A {r} {r} 0 0 1 {p70[0]:.1f} {p70[1]:.1f}" fill="none" stroke="#F59E0B" stroke-width="18" stroke-linecap="butt"/>
-            <path d="M {p70[0]:.1f} {p70[1]:.1f} A {r} {r} 0 0 1 {p100[0]:.1f} {p100[1]:.1f}" fill="none" stroke="#EF4444" stroke-width="18" stroke-linecap="butt"/>
-            <line x1="{cx}" y1="{cy}" x2="{nx:.1f}" y2="{ny:.1f}" stroke="#0B192C" stroke-width="4" stroke-linecap="round"/>
-            <circle cx="{cx}" cy="{cy}" r="7" fill="{accent}" stroke="#FFFFFF" stroke-width="2.5"/>
+        <svg viewBox="0 0 260 155" style="width:100%; max-width:255px; height:auto; display:block; margin:0 auto;">
+            <path d="M {p0[0]:.1f} {p0[1]:.1f} A {r} {r} 0 0 1 {p30[0]:.1f} {p30[1]:.1f}" fill="none" stroke="#10B981" stroke-width="16" stroke-linecap="butt"/>
+            <path d="M {p30[0]:.1f} {p30[1]:.1f} A {r} {r} 0 0 1 {p70[0]:.1f} {p70[1]:.1f}" fill="none" stroke="#F59E0B" stroke-width="16" stroke-linecap="butt"/>
+            <path d="M {p70[0]:.1f} {p70[1]:.1f} A {r} {r} 0 0 1 {p100[0]:.1f} {p100[1]:.1f}" fill="none" stroke="#EF4444" stroke-width="16" stroke-linecap="butt"/>
+            <line x1="{cx}" y1="{cy}" x2="{nx:.1f}" y2="{ny:.1f}" stroke="#0F1E36" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="{cx}" cy="{cy}" r="6.5" fill="{accent}" stroke="#FFFFFF" stroke-width="2"/>
             <text x="30" y="140" font-size="10" fill="#64748B" font-weight="600">0%</text>
             <text x="122" y="18" font-size="10" fill="#64748B" font-weight="600">50%</text>
             <text x="218" y="140" font-size="10" fill="#64748B" font-weight="600">100%</text>
         </svg>
-        <div style="font-size:1.75rem; font-weight:800; color:{accent}; line-height:1.1; margin-top:-0.2rem;">
+        <div style="font-family:'JetBrains Mono',monospace; font-size:1.72rem; font-weight:700; color:{accent}; line-height:1.1; margin-top:-0.2rem;">
             {pct:.2%}
         </div>
-        <div style="font-size:0.84rem; font-weight:700; color:#0B192C; margin-top:0.2rem;">
+        <div style="font-size:0.84rem; font-weight:650; color:#0F1E36; margin-top:0.2rem;">
             {risk_info['level']}
         </div>
     </div>
@@ -172,16 +168,16 @@ def build_risk_gauge_svg(risk_score: float, risk_info: dict[str, str]) -> str:
 
 
 # 1. Tres registros reales de prueba
-st.subheader("1. Registros reales de ejemplo (AI4I 2020)")
+st.subheader("Registros de prueba precargados")
 st.caption(
-    "Carga cualquiera de estos tres registros reales del conjunto de prueba en el formulario y luego presiona "
+    "Selecciona un registro real del conjunto de prueba para cargar sus parámetros operativos y luego presiona "
     "**\"EVALUAR NECESIDAD DE MANTENIMIENTO\"**."
 )
 
 preset_meta = [
-    ("Operación estable", "preset-badge-low", "Riesgo bajo esperado", "Condiciones nominales y bajo desgaste de fresa."),
-    ("Sobrecarga crítica", "preset-badge-high", "Riesgo elevado esperado", "Alta velocidad de husillo con exigencia crítica."),
-    ("Alerta térmica intermedia", "preset-badge-mod", "Riesgo moderado esperado", "Diferencial térmico estrecho en lote tipo M."),
+    ("Operación estable", "tag-low", "Riesgo bajo", "Condiciones nominales con bajo desgaste acumulado."),
+    ("Sobrecarga crítica", "tag-high", "Riesgo elevado", "Alta velocidad de husillo con par motor crítico."),
+    ("Alerta térmica", "tag-mod", "Riesgo moderado", "Diferencial térmico estrecho en lote de calidad M."),
 ]
 
 preset_cols = st.columns(3)
@@ -210,7 +206,7 @@ for col, case, (card_title, badge_cls, badge_txt, card_desc) in zip(preset_cols,
             unsafe_allow_html=True,
         )
         st.button(
-            f"Cargar registro {case['product_id']}",
+            f"Cargar {case['product_id']}",
             key=f"btn_preset_{case['udi']}",
             type="secondary",
             use_container_width=True,
@@ -221,37 +217,29 @@ for col, case, (card_title, badge_cls, badge_txt, card_desc) in zip(preset_cols,
 if st.session_state["active_case_info"] is not None:
     loaded_case = st.session_state["active_case_info"]
     st.info(
-        f"Registro real **UDI {loaded_case['udi']} ({loaded_case['product_id']})** cargado en el formulario. "
-        "Presiona **\"EVALUAR NECESIDAD DE MANTENIMIENTO\"** para ejecutar la evaluación."
+        f"Registro real **UDI {loaded_case['udi']} ({loaded_case['product_id']})** cargado. "
+        "Presiona **\"EVALUAR NECESIDAD DE MANTENIMIENTO\"** para ejecutar la evaluación con el modelo."
     )
 
 # 2. Formulario de evaluación
-st.subheader("2. Evaluación del estado operativo de la maquinaria")
+st.subheader("Evaluación del estado operativo de la maquinaria")
 
 with st.form("maintenance_evaluation_form"):
     col_g1, col_g2, col_g3 = st.columns(3)
 
     with col_g1:
-        st.markdown(
-            """
-            <div class="sensor-group-header">
-                <span class="sensor-group-title">⚙️ Lote y Ambiente</span>
-                <span class="sensor-group-tag">Variables 1–2</span>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+        st.markdown('<div class="field-group-title">01 · Lote y Ambiente</div>', unsafe_allow_html=True)
         product_type = st.selectbox(
-            "🏷️ Tipo de producto (Type)",
+            "Tipo de producto (Type)",
             options=PRODUCT_TYPES,
             key="input_type",
         )
         st.markdown(
-            '<div class="param-hint">Calidad de la pieza mecanizada en fresadora: L (baja), M (media) o H (alta).</div>',
+            '<div class="param-hint">Variante de calidad del lote mecanizado: L (baja), M (media) o H (alta).</div>',
             unsafe_allow_html=True,
         )
         air_temp = st.number_input(
-            "🌡️ Temperatura del aire [K]",
+            "Temperatura del aire [K]",
             min_value=280.0,
             max_value=330.0,
             step=0.1,
@@ -259,22 +247,14 @@ with st.form("maintenance_evaluation_form"):
             key="input_air_temp",
         )
         st.markdown(
-            '<div class="param-hint">Temperatura ambiental de la nave junto a la máquina (rango AI4I: 295.3 – 304.5 K).</div>',
+            '<div class="param-hint">Temperatura ambiental alrededor de la máquina (rango AI4I: 295.3 – 304.5 K).</div>',
             unsafe_allow_html=True,
         )
 
     with col_g2:
-        st.markdown(
-            """
-            <div class="sensor-group-header">
-                <span class="sensor-group-title">🔥 Proceso y Husillo</span>
-                <span class="sensor-group-tag">Variables 3–4</span>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+        st.markdown('<div class="field-group-title">02 · Proceso y Husillo</div>', unsafe_allow_html=True)
         process_temp = st.number_input(
-            "🔥 Temperatura del proceso [K]",
+            "Temperatura del proceso [K]",
             min_value=290.0,
             max_value=340.0,
             step=0.1,
@@ -282,11 +262,11 @@ with st.form("maintenance_evaluation_form"):
             key="input_proc_temp",
         )
         st.markdown(
-            '<div class="param-hint">Temperatura interna en zona de mecanizado (rango AI4I: 305.7 – 313.8 K).</div>',
+            '<div class="param-hint">Temperatura interna en zona de corte (rango AI4I: 305.7 – 313.8 K).</div>',
             unsafe_allow_html=True,
         )
         rotational_speed = st.number_input(
-            "⚡ Velocidad de rotación [rpm]",
+            "Velocidad de rotación [rpm]",
             min_value=500,
             max_value=3500,
             step=10,
@@ -298,17 +278,9 @@ with st.form("maintenance_evaluation_form"):
         )
 
     with col_g3:
-        st.markdown(
-            """
-            <div class="sensor-group-header">
-                <span class="sensor-group-title">🔩 Esfuerzo y Herramienta</span>
-                <span class="sensor-group-tag">Variables 5–6</span>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+        st.markdown('<div class="field-group-title">03 · Carga y Herramienta</div>', unsafe_allow_html=True)
         torque = st.number_input(
-            "🔩 Torque [Nm]",
+            "Torque [Nm]",
             min_value=0.0,
             max_value=120.0,
             step=0.5,
@@ -316,18 +288,18 @@ with st.form("maintenance_evaluation_form"):
             key="input_torque",
         )
         st.markdown(
-            '<div class="param-hint">Fuerza de torsión aplicada durante el arranque de viruta (rango AI4I: 3.8 – 76.6 Nm).</div>',
+            '<div class="param-hint">Esfuerzo de torsión aplicado durante el mecanizado (rango AI4I: 3.8 – 76.6 Nm).</div>',
             unsafe_allow_html=True,
         )
         tool_wear = st.number_input(
-            "⏱️ Desgaste de herramienta [min]",
+            "Desgaste de herramienta [min]",
             min_value=0,
             max_value=300,
             step=1,
             key="input_wear",
         )
         st.markdown(
-            '<div class="param-hint">Minutos acumulados de desgaste en el filo de la fresa (rango AI4I: 0 – 253 min).</div>',
+            '<div class="param-hint">Tiempo acumulado de desgaste en el filo (rango AI4I: 0 – 253 min).</div>',
             unsafe_allow_html=True,
         )
 
@@ -352,7 +324,7 @@ if submitted:
     proba_normal, proba_failure = (float(p) for p in model.predict_proba(input_df)[0])
     risk_info = classify_maintenance_risk(proba_failure)
 
-    st.subheader("3. Resultados de la evaluación")
+    st.subheader("Resultados de la evaluación")
 
     col_gauge, col_panel = st.columns([0.9, 1.5])
     with col_gauge:
@@ -362,48 +334,46 @@ if submitted:
         st.markdown(
             f"""
             <div class="risk-panel {risk_info['panel_class']}">
-                <div style="font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:{risk_info['title_color']}; margin-bottom:0.25rem;">
-                    Resultado del Modelo Random Forest · Umbral binario: {"Alerta (1)" if pred_class == 1 else "Normal (0)"}
+                <div style="font-family:'JetBrains Mono',monospace; font-size:0.72rem; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; color:{risk_info['title_color']}; margin-bottom:0.3rem;">
+                    Salida Random Forest · Clasificación binaria: {"Alerta (1)" if pred_class == 1 else "Normal (0)"}
                 </div>
-                <h3 style="margin:0 0 0.55rem 0; color:{risk_info['title_color']};">
-                    {risk_info['icon']} {risk_info['level']} — {proba_failure:.2%} de riesgo estimado
+                <h3 style="margin:0 0 0.55rem 0; color:{risk_info['title_color']}; font-size:1.25rem;">
+                    {risk_info['level']} — {proba_failure:.2%} de riesgo estimado
                 </h3>
-                <p style="margin:0 0 0.55rem 0; color:#0B192C;">
-                    <strong>Recomendación de mantenimiento:</strong> {risk_info['action']}
+                <p style="margin:0 0 0.5rem 0; color:#0F172A; font-size:0.93rem;">
+                    <strong>Recomendación:</strong> {risk_info['action']}
                 </p>
-                <p style="margin:0 0 0.55rem 0; color:#334155; font-size:0.92rem;">
-                    <strong>Interpretación operativa:</strong> {risk_info['meaning']}
+                <p style="margin:0 0 0.5rem 0; color:#334155; font-size:0.90rem;">
+                    <strong>Significado operativo:</strong> {risk_info['meaning']}
                 </p>
-                <p style="margin:0; color:#334155; font-size:0.92rem;">
-                    <strong>Plan técnico sugerido:</strong> {risk_info['steps']}
+                <p style="margin:0; color:#334155; font-size:0.90rem;">
+                    <strong>Acción técnica sugerida:</strong> {risk_info['steps']}
                 </p>
             </div>
             """,
             unsafe_allow_html=True,
         )
 
-    st.info(
-        f"**Aclaración técnica sobre el porcentaje ({proba_failure:.2%}):** corresponde al **riesgo estimado de falla** "
-        "calculado por el modelo Random Forest a partir de patrones históricos del conjunto AI4I 2020. "
-        "**No debe interpretarse como una probabilidad exacta de que el mantenimiento sea necesario**, sino como un "
-        "indicador objetivo de apoyo para priorizar revisiones preventivas."
+    st.caption(
+        f"Nota interpretativa: el porcentaje ({proba_failure:.2%}) representa el riesgo estimado de falla según "
+        "patrones históricos de AI4I 2020; no constituye una probabilidad exacta de que el mantenimiento sea necesario."
     )
 
     temp_diff = process_temp - air_temp
     overstrain_proxy = torque * tool_wear
-    with st.expander("Sección técnica: estimación histórica del riesgo y vector enviado al modelo"):
+    with st.expander("Sección técnica: estimación histórica y vector enviado al modelo"):
         st.markdown(
             """
-            El sistema ejecuta directamente el artefacto entrenado **`modelo_fallas.pkl`** (Pipeline de Scikit-learn con
-            `OneHotEncoder` + `RandomForestClassifier` de 300 árboles entrenado sobre **10.000 registros históricos** de AI4I 2020).
-            El modelo evalúa simultáneamente las 6 variables físicas para estimar el riesgo de falla sin alterar sus probabilidades reales.
+            El sistema consulta directamente el pipeline serializado **`modelo_fallas.pkl`** (Random Forest de 300 árboles
+            entrenado con **10.000 ciclos reales** de AI4I 2020). Las 6 variables ingresadas se envían en el orden exacto
+            del entrenamiento sin modificar las probabilidades calculadas.
             """
         )
         st.dataframe(input_df, use_container_width=True, hide_index=True)
         st.write(
             f"- **Diferencial térmico (Proceso − Aire):** `{temp_diff:.1f} K`\n"
             f"- **Producto Torque × Desgaste:** `{overstrain_proxy:.1f} Nm·min`\n"
-            f"- **Probabilidad complementaria de operación estable:** `{proba_normal:.2%}`"
+            f"- **Complemento de operación estable:** `{proba_normal:.2%}`"
         )
 
         for case in verified_cases:
@@ -418,25 +388,21 @@ if submitted:
             ):
                 modes = ", ".join(case["actual_failure_modes"]) if case["actual_failure_modes"] else "Ninguna"
                 st.success(
-                    f"**Registro histórico contrastado (UDI {case['udi']} · {case['product_id']}):** "
-                    f"Etiqueta real en AI4I 2020 = `{case['actual_failure']}` (Diagnóstico histórico: `{modes}`)."
+                    f"Registro histórico contrastado (UDI {case['udi']} · {case['product_id']}): "
+                    f"etiqueta real = {case['actual_failure']} (diagnóstico histórico: {modes})."
                 )
                 break
 
 # 4. Sección dedicada: Recomendación de mantenimiento
-st.subheader("4. Recomendación de mantenimiento")
-st.markdown(
-    "Guía de decisiones preventivas asociada a cada nivel de riesgo calculado por el modelo:"
-)
-
+st.subheader("Recomendación de mantenimiento")
 c_low, c_mod, c_high = st.columns(3)
 with c_low:
     st.markdown(
         """
         <div class="risk-panel low" style="height:100%;">
-            <h4 style="margin-top:0; color:#065F46;">✅ Riesgo bajo (&lt; 30 %)</h4>
-            <p style="font-size:0.88rem; color:#0B192C;"><strong>Decisión:</strong> Continuar con el mantenimiento preventivo programado.</p>
-            <p style="font-size:0.85rem; color:#334155; margin-bottom:0;">Operación alineada con ciclos estables; mantener monitoreo rutinario y calendario estándar de herramienta.</p>
+            <h4 style="margin:0 0 0.4rem 0; color:#065F46; font-size:0.98rem;">Riesgo bajo (&lt; 30 %)</h4>
+            <p style="font-size:0.87rem; color:#0F172A; margin-bottom:0.35rem;"><strong>Acción:</strong> Continuar con el mantenimiento preventivo programado.</p>
+            <p style="font-size:0.84rem; color:#334155; margin-bottom:0;">Parámetros coherentes con operación estable; sostener monitoreo rutinario.</p>
         </div>
         """,
         unsafe_allow_html=True,
@@ -445,9 +411,9 @@ with c_mod:
     st.markdown(
         """
         <div class="risk-panel mod" style="height:100%;">
-            <h4 style="margin-top:0; color:#92400E;">⚠️ Riesgo moderado (30 % – 69,9 %)</h4>
-            <p style="font-size:0.88rem; color:#0B192C;"><strong>Decisión:</strong> Revisar condiciones operativas y planificar inspección.</p>
-            <p style="font-size:0.85rem; color:#334155; margin-bottom:0;">Auditar diferencial térmico, carga de torque y desgaste acumulado en la próxima ventana operativa.</p>
+            <h4 style="margin:0 0 0.4rem 0; color:#92400E; font-size:0.98rem;">Riesgo moderado (30 % – 69,9 %)</h4>
+            <p style="font-size:0.87rem; color:#0F172A; margin-bottom:0.35rem;"><strong>Acción:</strong> Revisar condiciones operativas y planificar inspección.</p>
+            <p style="font-size:0.84rem; color:#334155; margin-bottom:0;">Verificar diferencial térmico, carga de torque y desgaste de herramienta.</p>
         </div>
         """,
         unsafe_allow_html=True,
@@ -456,9 +422,9 @@ with c_high:
     st.markdown(
         """
         <div class="risk-panel high" style="height:100%;">
-            <h4 style="margin-top:0; color:#991B1B;">🚨 Riesgo elevado (≥ 70 %)</h4>
-            <p style="font-size:0.88rem; color:#0B192C;"><strong>Decisión:</strong> Programar inspección técnica y mantenimiento preventivo prioritario.</p>
-            <p style="font-size:0.85rem; color:#334155; margin-bottom:0;">Alta similitud con fallas históricas; intervenir antes de nuevas cargas críticas para evitar paradas imprevistas.</p>
+            <h4 style="margin:0 0 0.4rem 0; color:#991B1B; font-size:0.98rem;">Riesgo elevado (≥ 70 %)</h4>
+            <p style="font-size:0.87rem; color:#0F172A; margin-bottom:0.35rem;"><strong>Acción:</strong> Programar inspección técnica y mantenimiento preventivo.</p>
+            <p style="font-size:0.84rem; color:#334155; margin-bottom:0;">Alta similitud con fallas históricas; intervenir antes de cargas críticas.</p>
         </div>
         """,
         unsafe_allow_html=True,
@@ -467,13 +433,13 @@ with c_high:
 with st.expander("Fundamento técnico del modelo basado en datos históricos"):
     st.markdown(
         """
-        - **Datos reales:** El sistema utiliza exclusivamente el dataset **AI4I 2020** (10.000 ciclos reales de manufactura).
-        - **Inferencia sin alteraciones:** Los 300 árboles del Random Forest calculan la proporción ponderada de riesgo frente a patrones históricos de falla sin modificar los umbrales originales del modelo.
-        - **Supervisión técnica:** El sistema respalda la planificación de mantenimiento CNC, complementando la inspección física del personal especializado.
+        - **Base histórica:** el sistema utiliza exclusivamente el dataset **AI4I 2020** (10.000 ciclos reales).
+        - **Inferencia sin alteraciones:** los 300 árboles de Random Forest estiman el riesgo de falla frente al histórico aprendido sin modificar sus probabilidades.
+        - **Criterio humano:** el puntaje orienta la programación de inspecciones y complementa el diagnóstico del personal técnico.
         """
     )
 
 render_crisp_q(
     "Fase 5 · Despliegue",
-    "Se verificó que el formulario envía exactamente las 6 columnas en el orden del entrenamiento hacia modelo_fallas.pkl y presenta el riesgo real estimado mediante semáforo visual y recomendaciones de mantenimiento preventivo.",
+    "Los tres registros de prueba reproducen en el sitio web exactamente las mismas predicciones y probabilidades obtenidas sobre modelo_fallas.pkl en el entorno de entrenamiento.",
 )

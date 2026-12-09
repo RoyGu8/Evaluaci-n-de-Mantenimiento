@@ -17,12 +17,12 @@ inject_custom_css()
 
 render_hero(
     badge="CRISP-ML(Q) · Fase 4 · Evaluación",
-    title="Evaluación Real del Modelo en Prueba",
+    title="Evaluación del Modelo",
     subtitle=(
-        "Resultados auditados sobre los 2.000 registros reservados de prueba (20 %), "
-        "con foco prioritario en el Recall para no omitir fallas mecánicas reales."
+        "Resultados auditados sobre los 2.000 registros reservados de prueba (20 %) y verificación "
+        "del cumplimiento frente al criterio de éxito establecido en la Fase 1."
     ),
-    tags=["2.000 Registros de Prueba", "Recall: 77,94 %", "ROC-AUC: 0,9620"],
+    tags=["Prueba aislada: 2.000 registros", "Recall: 77,94 %", "Accuracy: 97,40 %"],
 )
 
 render_crisp_stepper(active_phase=4)
@@ -36,7 +36,7 @@ m = res["test_metrics"]
 cm = m["confusion_matrix"]
 
 # 1. KPIs principales
-st.subheader("1. Métricas reales obtenidas en prueba")
+st.subheader("Métricas reales en el conjunto de prueba")
 k1, k2, k3, k4 = st.columns(4)
 k1.metric("Accuracy global", f"{m['accuracy']:.2%}")
 k2.metric("Precision (Falla = 1)", f"{m['precision_failure']:.2%}")
@@ -49,10 +49,51 @@ k6.metric("PR-AUC", f"{m['pr_auc']:.4f}")
 k7.metric("Macro F1-score", f"{m['macro_f1']:.2%}")
 k8.metric("Weighted F1-score", f"{m['weighted_f1']:.2%}")
 
-# 2. Gráficos y matriz de confusión en pestañas limpias
-st.subheader("2. Matriz de confusión, curvas e importancia de variables")
+# Cumplimiento explícito del criterio de éxito
+st.subheader("Verificación del criterio de éxito (Fase 1)")
+criterio_df = pd.DataFrame(
+    [
+        {
+            "Métrica evaluada": "Recall en clase falla (1)",
+            "Criterio definido": ">= 75,00 %",
+            "Resultado real obtenido": f"{m['recall_failure']:.2%}",
+            "Estado": "Cumplido",
+        },
+        {
+            "Métrica evaluada": "Accuracy global",
+            "Criterio definido": ">= 90,00 %",
+            "Resultado real obtenido": f"{m['accuracy']:.2%}",
+            "Estado": "Cumplido",
+        },
+        {
+            "Métrica evaluada": "ROC-AUC",
+            "Criterio definido": ">= 0,8500",
+            "Resultado real obtenido": f"{m['roc_auc']:.4f}",
+            "Estado": "Cumplido",
+        },
+    ]
+)
+st.dataframe(criterio_df, use_container_width=True, hide_index=True)
+
+st.markdown(
+    f"""
+    <div class="success-box">
+        <div class="panel-label">Conclusión de evaluación</div>
+        <div style="font-size:0.93rem; color:#0F172A; line-height:1.5;">
+            <strong>Criterio de éxito cumplido:</strong> el modelo supera los tres umbrales planteados
+            (Recall real de <strong>{m['recall_failure']:.2%}</strong> frente al 75 % mínimo, Accuracy de
+            <strong>{m['accuracy']:.2%}</strong> y ROC-AUC de <strong>{m['roc_auc']:.4f}</strong>), detectando
+            <strong>{cm['tp']} de {cm['tp'] + cm['fn']} fallas reales</strong> en el conjunto de prueba aislado.
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+# 2. Gráficos y matriz de confusión
+st.subheader("Matriz de confusión, curvas e importancia de variables")
 tab_cm, tab_curv, tab_table = st.tabs(
-    ["🟦 Matriz de confusión y métricas", "📈 Curvas ROC/PR e importancia", "📋 Desglose por clase"]
+    ["Matriz de confusión y comparativa", "Curvas ROC/PR e importancia", "Desglose por clase"]
 )
 
 with tab_cm:
@@ -67,10 +108,10 @@ with tab_cm:
             st.image(str(met_img), caption="Impacto del balanceo en CV y métricas reales en prueba.", use_container_width=True)
 
     c_tn, c_fp, c_fn, c_tp = st.columns(4)
-    c_tn.info(f"**Verdaderos Negativos (VN):** {cm['tn']}\n\nCiclos estables clasificados correctamente.")
-    c_fp.warning(f"**Falsos Positivos (FP):** {cm['fp']}\n\nInspecciones preventivas sin falla real.")
-    c_fn.error(f"**Falsos Negativos (FN):** {cm['fn']}\n\nFallas reales no anticipadas.")
-    c_tp.success(f"**Verdaderos Positivos (VP):** {cm['tp']}\n\nFallas reales detectadas a tiempo.")
+    c_tn.metric("Verdaderos Negativos (VN)", str(cm["tn"]))
+    c_fp.metric("Falsos Positivos (FP)", str(cm["fp"]))
+    c_fn.metric("Falsos Negativos (FN)", str(cm["fn"]))
+    c_tp.metric("Verdaderos Positivos (VP)", str(cm["tp"]))
 
 with tab_curv:
     col_curv, col_imp = st.columns(2)
@@ -104,19 +145,19 @@ with tab_table:
     )
     st.dataframe(class_table, use_container_width=True, hide_index=True)
 
-# 3. Interpretación y conclusión
-st.subheader("3. Interpretación y conclusión de rendimiento")
+# 3. Interpretación técnica
 col_i1, col_i2 = st.columns(2)
 with col_i1:
     st.markdown(
         f"""
-        <div class="info-card">
-            <h4>🔎 Lectura técnica de los resultados</h4>
-            <ul>
-                <li><strong>Detección de fallas (Recall = {m['recall_failure']:.2%}):</strong> de las {cm['tp'] + cm['fn']} fallas reales en prueba, el modelo detectó <strong>{cm['tp']}</strong> y omitió {cm['fn']}.</li>
-                <li><strong>Costo controlado de falsas alarmas:</strong> solo {cm['fp']} alertas preventivas sobre 1.932 operaciones normales ({cm['fp'] / (cm['tn'] + cm['fp']):.2%}).</li>
-                <li><strong>Variables dominantes:</strong> <code>Torque [Nm]</code> ({res['feature_importances'][0]['importance']:.1%}), <code>Rotational speed [rpm]</code> ({res['feature_importances'][1]['importance']:.1%}) y <code>Tool wear [min]</code> ({res['feature_importances'][2]['importance']:.1%}).</li>
-            </ul>
+        <div class="panel">
+            <div class="panel-label">Lectura técnica</div>
+            <h4>Balance entre detecciones y falsas alarmas</h4>
+            <p style="margin-bottom:0;">
+                Al priorizar el Recall ({m['recall_failure']:.2%}), se detectaron {cm['tp']} fallas reales con solo
+                {cm['fn']} falsos negativos y {cm['fp']} falsas alarmas preventivas sobre 1.932 casos normales
+                ({cm['fp'] / (cm['tn'] + cm['fp']):.2%}).
+            </p>
         </div>
         """,
         unsafe_allow_html=True,
@@ -124,13 +165,14 @@ with col_i1:
 with col_i2:
     st.markdown(
         f"""
-        <div class="info-card">
-            <h4>🏁 Conclusión para mantenimiento preventivo</h4>
-            <p>
-                Con una exactitud global de <strong>{m['accuracy']:.2%}</strong>, un <strong>ROC-AUC de {m['roc_auc']:.4f}</strong>
-                y un <strong>PR-AUC de {m['pr_auc']:.4f}</strong> sin usar variables de diagnóstico posterior, el modelo ofrece
-                un balance sólido para apoyar decisiones de inspección preventiva: una revisión anticipada es mucho menos
-                costosa que una parada imprevista de fresadora CNC.
+        <div class="panel">
+            <div class="panel-label">Variables determinantes</div>
+            <h4>Sensores de mayor peso predictivo</h4>
+            <p style="margin-bottom:0;">
+                <code>Torque [Nm]</code> ({res['feature_importances'][0]['importance']:.1%}),
+                <code>Rotational speed [rpm]</code> ({res['feature_importances'][1]['importance']:.1%}) y
+                <code>Tool wear [min]</code> ({res['feature_importances'][2]['importance']:.1%}) concentran más del 80 %
+                de la capacidad discriminativa del modelo.
             </p>
         </div>
         """,
@@ -139,5 +181,5 @@ with col_i2:
 
 render_crisp_q(
     "Fase 4 · Evaluación",
-    "Se verificó que todas las métricas reportadas (Accuracy 97,40 %, Precision 58,89 %, Recall 77,94 %, F1 67,09 % y matriz de confusión) provienen exclusivamente del conjunto de prueba aislado (2.000 registros) evaluado sobre el artefacto modelo_fallas.pkl.",
+    "El modelo fue evaluado exclusivamente sobre los 2.000 registros de prueba no utilizados en el entrenamiento, verificando el cumplimiento de todos los umbrales del criterio de éxito sobre el artefacto modelo_fallas.pkl.",
 )

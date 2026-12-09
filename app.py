@@ -15,22 +15,21 @@ from utils import (
 
 st.set_page_config(
     page_title="Mantenimiento Preventivo CNC · CRISP-ML(Q)",
-    page_icon="⚙️",
+    page_icon=":material/precision_manufacturing:",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
 
 def render_inicio() -> None:
-    """Página 1: Inicio — Portada ejecutiva, propósito y ciclo CRISP-ML(Q)."""
+    """Página 1: Inicio — Portada ejecutiva, necesidad atendida, autoría y mapa CRISP-ML(Q)."""
     inject_custom_css()
 
     render_home_hero(
         title="Sistema Inteligente de Evaluación de Mantenimiento Preventivo en Fresadoras Industriales CNC",
         subtitle=(
-            "Plataforma de ingeniería basada en Machine Learning (Random Forest) que analiza parámetros "
-            "operativos reales de fresadoras industriales para estimar el riesgo de falla y orientar "
-            "decisiones oportunas de inspección y mantenimiento preventivo."
+            "Herramienta de apoyo a la toma de decisiones que estima el riesgo de falla a partir de variables "
+            "operativas reales para definir cuándo programar una inspección técnica o mantenimiento preventivo."
         ),
     )
 
@@ -42,23 +41,22 @@ def render_inicio() -> None:
         ds = res["dataset_summary"]
         k1, k2, k3, k4 = st.columns(4)
         k1.metric("Ciclos históricos (UCI)", f"{ds['n_rows']:,}".replace(",", "."))
-        k2.metric("Sensores / Variables", str(len(res["features"])))
-        k3.metric("Recall detección de fallas", f"{metrics['recall_failure']:.1%}")
+        k2.metric("Variables de entrada", str(len(res["features"])))
+        k3.metric("Recall en fallas", f"{metrics['recall_failure']:.1%}")
         k4.metric("ROC-AUC en prueba", f"{metrics['roc_auc']:.4f}")
 
-    # Bloque de propósito y arquitectura operativa
-    col_left, col_right = st.columns(2)
+    # Necesidad que se resuelve y ficha académica
+    col_left, col_right = st.columns([1.3, 1])
     with col_left:
         st.markdown(
             """
-            <div class="info-card">
-                <h4>🏭 Propósito y alcance industrial</h4>
-                <p>
-                    Las fresadoras industriales CNC operan sometidas a variaciones de temperatura térmica,
-                    velocidad de husillo, par motor y desgaste progresivo de la herramienta de corte.
-                    Este sistema evalúa el estado operativo a partir de <strong>6 variables físicas</strong>
-                    disponibles antes de una avería y traduce el riesgo estimado en tres niveles accionables:
-                    <strong>Riesgo bajo</strong>, <strong>Riesgo moderado</strong> y <strong>Riesgo elevado</strong>.
+            <div class="panel">
+                <div class="panel-label">Necesidad que se resuelve</div>
+                <h4>Decisión oportuna de mantenimiento preventivo en planta CNC</h4>
+                <p style="margin-bottom:0;">
+                    Determinar antes de que ocurra una avería qué fresadora industrial requiere inspección técnica
+                    o mantenimiento preventivo según su temperatura, velocidad de husillo, torque y desgaste acumulado,
+                    reduciendo paradas no programadas y evitando recambios prematuros por calendario fijo.
                 </p>
             </div>
             """,
@@ -67,96 +65,78 @@ def render_inicio() -> None:
     with col_right:
         st.markdown(
             """
-            <div class="info-card">
-                <h4>🎯 Valor frente al mantenimiento tradicional</h4>
-                <p>
-                    El mantenimiento reactivo provoca paradas no planificadas y daños mecánicos severos, mientras
-                    que el mantenimiento por calendario fijo sustituye herramientas aún útiles. Al estimar el riesgo
-                    con datos reales del repositorio <em>AI4I 2020</em>, el equipo técnico prioriza inspecciones
-                    preventivas exactamente cuando la condición operativa lo amerita.
+            <div class="panel">
+                <div class="panel-label">Ficha académica</div>
+                <h4>Datos del proyecto</h4>
+                <p style="margin-bottom:0;">
+                    <strong>Autor:</strong> Roy Gustavo Narvaez Aruquipa<br>
+                    <strong>Asignatura:</strong> Tecnologías Emergentes I<br>
+                    <strong>Unidad 4:</strong> Fundamentos de Machine Learning · CRISP-ML(Q)<br>
+                    <strong>Dataset:</strong> AI4I 2020 Predictive Maintenance (UCI)
                 </p>
             </div>
             """,
             unsafe_allow_html=True,
         )
 
-    # Diagrama visual del flujo de ingeniería
-    st.subheader("🔄 Flujo operativo de evaluación")
+    # Flujo operativo
+    st.subheader("Flujo del sistema de evaluación")
     st.markdown(
         """
         <div class="arch-flow">
             <div class="arch-node">
-                <div class="arch-node-step">Paso 01 · Captura</div>
-                <div class="arch-node-title">Telemetría CNC</div>
-                <div class="arch-node-desc">Tipo de producto, temperaturas, RPM, torque y desgaste acumulado de herramienta.</div>
+                <div class="arch-node-step">01 · Entrada</div>
+                <div class="arch-node-title">Parámetros CNC</div>
+                <div class="arch-node-desc">Tipo de producto, temperaturas, RPM, torque y desgaste de herramienta.</div>
             </div>
             <div class="arch-node">
-                <div class="arch-node-step">Paso 02 · Preproceso</div>
-                <div class="arch-node-title">Pipeline Validado</div>
-                <div class="arch-node-desc">Codificación One-Hot de <code>Type</code> sin variables de diagnóstico posterior.</div>
+                <div class="arch-node-step">02 · Pipeline</div>
+                <div class="arch-node-title">Preprocesamiento</div>
+                <div class="arch-node-desc">OneHotEncoder sobre <code>Type</code> sin variables diagnósticas posteriores.</div>
             </div>
             <div class="arch-node">
-                <div class="arch-node-step">Paso 03 · Inferencia</div>
-                <div class="arch-node-title">Random Forest (300)</div>
-                <div class="arch-node-desc">Estimación del riesgo de falla entrenada con balanceo sobre 10.000 ciclos reales.</div>
+                <div class="arch-node-step">03 · Inferencia</div>
+                <div class="arch-node-title">Random Forest</div>
+                <div class="arch-node-desc">Modelo de 300 árboles entrenado con balanceo sobre 8.000 ciclos reales.</div>
             </div>
             <div class="arch-node">
-                <div class="arch-node-step">Paso 04 · Decisión</div>
-                <div class="arch-node-title">Plan Preventivo</div>
-                <div class="arch-node-desc">Clasificación visual en Riesgo Bajo, Moderado o Elevado con acción recomendada.</div>
+                <div class="arch-node-step">04 · Acción</div>
+                <div class="arch-node-title">Nivel Preventivo</div>
+                <div class="arch-node-desc">Clasificación en Riesgo Bajo, Moderado o Elevado con recomendación técnica.</div>
             </div>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-    # Tarjetas visuales de las 6 fases CRISP-ML(Q)
-    st.subheader("📐 Metodología CRISP-ML(Q) en seis fases")
-    fases_cards = [
-        ("Fase 1 · Negocio y Datos", "Comprensión del mantenimiento CNC, 10.000 registros AI4I 2020 y análisis exploratorio."),
-        ("Fase 2 · Preparación", "Auditoría sin nulos ni duplicados, prevención de data leakage, OneHotEncoder y split 80/20."),
-        ("Fase 3 · Modelado", "Pipeline Scikit-learn con Random Forest balanceado y validación cruzada estratificada."),
-        ("Fase 4 · Evaluación", "Verificación real en prueba (2.000 registros): Recall 77,94 %, Accuracy 97,40 %, ROC-AUC 0,9620."),
-        ("Fase 5 · Despliegue", "Evaluador operativo en tiempo real conectado al modelo .pkl con recomendaciones por riesgo."),
-        ("Fase 6 · Monitoreo", "Indicadores de deriva (PSI/KS), umbrales de reentrenamiento y control humano obligatorio."),
-    ]
-    r1 = st.columns(3)
-    r2 = st.columns(3)
-    for col, (ftitle, fdesc) in zip(r1 + r2, fases_cards):
-        with col:
-            st.markdown(
-                f"""
-                <div class="info-card">
-                    <h4>{ftitle}</h4>
-                    <p style="margin-bottom:0;">{fdesc}</p>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-
-    edited_team = st.data_editor(
-        st.session_state["team_members"],
-        num_rows="dynamic",
-        use_container_width=True,
-        hide_index=True,
-        key="team_editor",
+    # Resumen de las 6 fases CRISP-ML(Q)
+    st.subheader("Documentación del ciclo CRISP-ML(Q)")
+    fases_df = pd.DataFrame(
+        [
+            {"Fase": "1. Comprensión del negocio y datos", "Sección": "Problema y datos", "Resumen": "Decisión preventiva, criterio de éxito medible (Recall >= 75 %, Accuracy >= 90 %), 10.000 registros UCI."},
+            {"Fase": "2. Preparación de los datos", "Sección": "Preparación de datos", "Resumen": "Auditoría sin nulos ni duplicados, exclusión de fuga de datos, OneHotEncoder y split 80/20 estratificado."},
+            {"Fase": "3. Modelado", "Sección": "Modelo de Machine Learning", "Resumen": "Random Forest Classifier con class_weight='balanced', min_samples_leaf=2 y random_state=42."},
+            {"Fase": "4. Evaluación", "Sección": "Evaluación del modelo", "Resumen": "Verificación en 2.000 registros de prueba: Recall 77,94 %, Accuracy 97,40 %, matriz de confusión."},
+            {"Fase": "5. Despliegue", "Sección": "Evaluación de mantenimiento", "Resumen": "Formulario operativo conectado a modelo_fallas.pkl con 3 casos de prueba reales y recomendaciones."},
+            {"Fase": "6. Monitoreo y mantenimiento", "Sección": "Monitoreo", "Resumen": "Vigilancia de Data/Concept Drift (PSI > 0.20, caída de Recall > 5 pp) y control humano obligatorio."},
+        ]
     )
-    st.session_state["team_members"] = edited_team
+    st.dataframe(fases_df, use_container_width=True, hide_index=True)
 
     render_crisp_q(
         "Fase 1 · Comprensión del Negocio y Alcance",
-        "Se verificó la alineación entre el objetivo de evaluación de mantenimiento preventivo en fresadoras CNC, la variable objetivo binaria histórica (Machine failure) y la exclusión de variables de diagnóstico posteriores a la falla.",
+        "Se verificó la alineación entre el objetivo de evaluación de mantenimiento preventivo en fresadoras CNC, el criterio de éxito medible definido y la exclusión de variables diagnósticas posteriores a la falla.",
     )
 
 
 pages = [
-    st.Page(render_inicio, title="Inicio", icon="🏭", default=True),
-    st.Page("pages/problema_datos.py", title="Problema y datos", icon="📊"),
-    st.Page("pages/preparacion.py", title="Preparación de datos", icon="🧹"),
-    st.Page("pages/modelo.py", title="Modelo de Machine Learning", icon="🌲"),
-    st.Page("pages/evaluacion.py", title="Evaluación del modelo", icon="📈"),
-    st.Page("pages/probar_modelo.py", title="Evaluación de mantenimiento", icon="🔧"),
-    st.Page("pages/monitoreo.py", title="Monitoreo", icon="🛡️"),
+    st.Page(render_inicio, title="Inicio", icon=":material/home:", default=True),
+    st.Page("pages/problema_datos.py", title="Problema y datos", icon=":material/analytics:"),
+    st.Page("pages/preparacion.py", title="Preparación de datos", icon=":material/tune:"),
+    st.Page("pages/modelo.py", title="Modelo de Machine Learning", icon=":material/account_tree:"),
+    st.Page("pages/evaluacion.py", title="Evaluación del modelo", icon=":material/assessment:"),
+    st.Page("pages/probar_modelo.py", title="Evaluación de mantenimiento", icon=":material/build_circle:"),
+    st.Page("pages/monitoreo.py", title="Monitoreo", icon=":material/monitor_heart:"),
 ]
 
 with st.sidebar:

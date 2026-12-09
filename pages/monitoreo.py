@@ -14,27 +14,28 @@ inject_custom_css()
 
 render_hero(
     badge="CRISP-ML(Q) · Fase 6 · Monitoreo y Mantenimiento",
-    title="Monitoreo Continuo, Reentrenamiento y Gobernanza",
+    title="Monitoreo y Gobernanza del Modelo",
     subtitle=(
-        "Estrategia de ingeniería para vigilar la estabilidad del modelo en planta CNC, "
-        "definir umbrales de reentrenamiento y garantizar un uso ético y confiable."
+        "Vigilancia operativa de deriva de datos, indicadores con umbral de reentrenamiento "
+        "y gestión de riesgos éticos o de uso indebido en planta."
     ),
-    tags=["Data & Concept Drift", "Umbrales PSI / Recall", "Human-in-the-Loop"],
+    tags=["Data & Concept Drift", "Umbral PSI > 0,20 / Recall -5 pp", "Supervisión humana"],
 )
 
 render_crisp_stepper(active_phase=6)
 
 # 1. Cambios en los datos
-st.subheader("1. Cambios posibles en planta con el tiempo")
+st.subheader("Cambios esperados en los datos con el tiempo")
 col1, col2 = st.columns(2)
 with col1:
     st.markdown(
         """
-        <div class="info-card">
-            <h4>📉 Data Drift (Deriva de Datos)</h4>
-            <ul>
-                <li><strong>Variaciones ambientales:</strong> cambios estacionales que modifican <code>Air temperature [K]</code> y la disipación térmica.</li>
-                <li><strong>Mezcla de producción:</strong> variación en la proporción histórica de lotes <code>L</code> (60 %), <code>M</code> (30 %) y <code>H</code> (10 %).</li>
+        <div class="panel">
+            <div class="panel-label">Data Drift</div>
+            <h4>Cambios en la distribución de entradas</h4>
+            <ul style="margin-bottom:0;">
+                <li><strong>Temperatura estacional:</strong> desplazamientos en <code>Air temperature [K]</code> que modifican la disipación térmica.</li>
+                <li><strong>Mezcla de producción:</strong> variación en el reparto histórico de lotes <code>L</code> (60 %), <code>M</code> (30 %) y <code>H</code> (10 %).</li>
                 <li><strong>Descalibración de sensores:</strong> deriva gradual en galgas de torque, tacómetros o termopares CNC.</li>
             </ul>
         </div>
@@ -44,22 +45,23 @@ with col1:
 with col2:
     st.markdown(
         """
-        <div class="info-card">
-            <h4>🔄 Concept Drift (Deriva del Concepto)</h4>
-            <ul>
-                <li><strong>Nuevos materiales o fresas:</strong> aleaciones o insertos distintos modifican el umbral crítico de <code>Tool wear [min]</code>.</li>
-                <li><strong>Mantenimiento mayor:</strong> tras cambiar rodamientos o husillo, los límites históricos de vibración y torque cambian.</li>
-                <li><strong>Modos de falla inéditos:</strong> averías mecánicas no presentes en los 10.000 ciclos iniciales.</li>
+        <div class="panel">
+            <div class="panel-label">Concept Drift</div>
+            <h4>Cambios en la relación operación-falla</h4>
+            <ul style="margin-bottom:0;">
+                <li><strong>Nuevos materiales o fresas:</strong> insertos distintos alteran el umbral crítico de <code>Tool wear [min]</code>.</li>
+                <li><strong>Mantenimiento mayor:</strong> reemplazo de rodamientos o husillo cambia los límites seguros de torque y RPM.</li>
+                <li><strong>Nuevos modos de falla:</strong> averías no representadas en los 10.000 ciclos iniciales.</li>
             </ul>
         </div>
         """,
         unsafe_allow_html=True,
     )
 
-# 2. Indicadores y criterios de reentrenamiento
-st.subheader("2. Indicadores monitoreados y disparadores de reentrenamiento")
+# 2. Indicadores, reentrenamiento y ética
+st.subheader("Indicadores, criterios de reentrenamiento y ética")
 tab_ind, tab_trig, tab_etica = st.tabs(
-    ["📊 Indicadores de monitoreo", "🔁 Criterios de reentrenamiento", "⚖️ Ética y confiabilidad"]
+    ["Indicadores monitoreados", "Señal de reentrenamiento", "Riesgos éticos y confiabilidad"]
 )
 
 with tab_ind:
@@ -79,9 +81,10 @@ with tab_trig:
     with c1:
         st.markdown(
             """
-            <div class="info-card">
-                <h4>🚨 Por Desempeño</h4>
-                <p style="margin-bottom:0;">Reentrenar si el <strong>Recall cae más de 5 puntos porcentuales</strong> respecto a la línea base o suben los falsos negativos críticos.</p>
+            <div class="panel" style="height:100%;">
+                <div class="panel-label">Disparador 01</div>
+                <h4>Caída de Recall</h4>
+                <p style="margin-bottom:0;">Reentrenar si el <strong>Recall cae más de 5 puntos porcentuales</strong> respecto a la evaluación base (77,94 %) o aumentan los falsos negativos.</p>
             </div>
             """,
             unsafe_allow_html=True,
@@ -89,9 +92,10 @@ with tab_trig:
     with c2:
         st.markdown(
             """
-            <div class="info-card">
-                <h4>📊 Por Data Drift</h4>
-                <p style="margin-bottom:0;">Revisar y reentrenar si el <strong>PSI supera 0.20</strong> en dos o más sensores clave durante dos semanas seguidas.</p>
+            <div class="panel" style="height:100%;">
+                <div class="panel-label">Disparador 02</div>
+                <h4>Deriva estadística (PSI)</h4>
+                <p style="margin-bottom:0;">Reentrenar si el <strong>PSI supera 0,20</strong> en dos o más variables clave durante dos semanas consecutivas.</p>
             </div>
             """,
             unsafe_allow_html=True,
@@ -99,9 +103,10 @@ with tab_trig:
     with c3:
         st.markdown(
             """
-            <div class="info-card">
-                <h4>🗓️ Calendarizado</h4>
-                <p style="margin-bottom:0;">Auditoría formal cada <strong>3 a 6 meses</strong> o tras cambios físicos en fresadora, herramienta o proveedor de material.</p>
+            <div class="panel" style="height:100%;">
+                <div class="panel-label">Disparador 03</div>
+                <h4>Revisión programada</h4>
+                <p style="margin-bottom:0;">Auditoría formal cada <strong>3 a 6 meses</strong> o tras cambios físicos en husillo, herramientas o aleaciones.</p>
             </div>
             """,
             unsafe_allow_html=True,
@@ -110,25 +115,37 @@ with tab_trig:
 with tab_etica:
     col_e1, col_e2 = st.columns(2)
     with col_e1:
-        st.warning(
+        st.markdown(
             """
-            **Riesgos éticos y usos incorrectos**
-            - **Automatización ciega:** confiar sin inspección humana ante un falso negativo puede comprometer la seguridad física.
-            - **Uso punitivo:** utilizar alertas mecánicas para sancionar operarios en lugar de diagnosticar desgaste del equipo.
-            - **Sesgo entre líneas:** descuidar lotes minoritarios tipo `H` (~10 %) frente a lotes `L` (~60 %).
-            """
+            <div class="panel">
+                <div class="panel-label">Riesgos éticos y mal uso</div>
+                <h4>Limitaciones operativas a vigilar</h4>
+                <ul style="margin-bottom:0;">
+                    <li><strong>Automatización ciega:</strong> omitir la inspección física confiando en un único puntaje pone en riesgo la seguridad del operario.</li>
+                    <li><strong>Uso punitivo:</strong> emplear alertas mecánicas para sancionar trabajadores en lugar de atender el desgaste del equipo.</li>
+                    <li><strong>Sesgo por volumen:</strong> desatender lotes minoritarios tipo <code>H</code> (~10 %) frente a lotes <code>L</code> (~60 %).</li>
+                </ul>
+            </div>
+            """,
+            unsafe_allow_html=True,
         )
     with col_e2:
-        st.success(
+        st.markdown(
             """
-            **Medidas de confiabilidad en planta**
-            - **Human-in-the-Loop:** la decisión final de parada o intervención recae siempre en el técnico de mantenimiento.
-            - **Versionado y Rollback:** conservar trazabilidad entre dataset, código, parámetros y artefacto `.pkl`.
-            - **Quality Gate previo:** todo nuevo modelo debe superar al vigente en Recall y F1 antes de pasar a producción.
-            """
+            <div class="panel">
+                <div class="panel-label">Confiabilidad del sistema</div>
+                <h4>Controles de ingeniería en planta</h4>
+                <ul style="margin-bottom:0;">
+                    <li><strong>Human-in-the-Loop:</strong> el técnico de mantenimiento valida la alerta antes de detener o intervenir la máquina.</li>
+                    <li><strong>Versionado y rollback:</strong> trazabilidad entre dataset, código y artefacto <code>.pkl</code>.</li>
+                    <li><strong>Quality Gate:</strong> ningún reentrenamiento pasa a producción sin superar al modelo vigente en Recall y F1.</li>
+                </ul>
+            </div>
+            """,
+            unsafe_allow_html=True,
         )
 
 render_crisp_q(
     "Fase 6 · Monitoreo y Mantenimiento",
-    "Se verificó la definición de métricas operativas post-despliegue (Recall, F1 y deriva PSI/KS), umbrales explícitos de reentrenamiento y salvaguardas éticas con supervisión humana obligatoria.",
+    "Se definió el Recall operativo y el índice PSI como indicadores principales de vigilancia junto con sus umbrales de reentrenamiento (caída > 5 pp en Recall o PSI > 0,20) y la supervisión humana obligatoria.",
 )
