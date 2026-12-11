@@ -21,10 +21,10 @@ from utils import (
 inject_custom_css()
 
 render_hero(
-    badge="CRISP-ML(Q) · Fase 5 · Despliegue Operativo CNC",
+    badge="CRISP-ML(Q) · Fase 5 · Despliegue Operativo",
     title="Evaluación del estado operativo de la maquinaria",
     subtitle=(
-        "Introduce los parámetros de operación de una fresadora CNC o carga uno de los registros reales "
+        "Introduce los parámetros de operación de una máquina industrial o carga uno de los registros reales "
         "de AI4I 2020 para estimar el riesgo de falla y obtener la recomendación de mantenimiento preventivo."
     ),
     tags=["Modelo: modelo_fallas.pkl", "6 variables físicas", "3 niveles de riesgo"],
@@ -176,7 +176,7 @@ st.caption(
 
 preset_meta = [
     ("Operación estable", "tag-low", "Riesgo bajo", "Condiciones nominales con bajo desgaste acumulado."),
-    ("Sobrecarga crítica", "tag-high", "Riesgo elevado", "Alta velocidad de husillo con par motor crítico."),
+    ("Sobrecarga crítica", "tag-high", "Riesgo elevado", "Alta velocidad de rotación con par motor crítico."),
     ("Alerta térmica", "tag-mod", "Riesgo moderado", "Diferencial térmico estrecho en lote de calidad M."),
 ]
 
@@ -197,7 +197,7 @@ for col, case, (card_title, badge_cls, badge_txt, card_desc) in zip(preset_cols,
                     <div class="spec-item"><div class="spec-label">Tipo</div><div class="spec-val">{inp['Type']}</div></div>
                     <div class="spec-item"><div class="spec-label">T. Aire</div><div class="spec-val">{inp['Air temperature [K]']} K</div></div>
                     <div class="spec-item"><div class="spec-label">T. Proc</div><div class="spec-val">{inp['Process temperature [K]']} K</div></div>
-                    <div class="spec-item"><div class="spec-label">Husillo</div><div class="spec-val">{inp['Rotational speed [rpm]']} rpm</div></div>
+                    <div class="spec-item"><div class="spec-label">Velocidad</div><div class="spec-val">{inp['Rotational speed [rpm]']} rpm</div></div>
                     <div class="spec-item"><div class="spec-label">Torque</div><div class="spec-val">{inp['Torque [Nm]']} Nm</div></div>
                     <div class="spec-item"><div class="spec-label">Desgaste</div><div class="spec-val">{inp['Tool wear [min]']} min</div></div>
                 </div>
@@ -235,7 +235,7 @@ with st.form("maintenance_evaluation_form"):
             key="input_type",
         )
         st.markdown(
-            '<div class="param-hint">Variante de calidad del lote mecanizado: L (baja), M (media) o H (alta).</div>',
+            '<div class="param-hint">Variante de calidad del lote procesado: L (baja), M (media) o H (alta).</div>',
             unsafe_allow_html=True,
         )
         air_temp = st.number_input(
@@ -252,7 +252,7 @@ with st.form("maintenance_evaluation_form"):
         )
 
     with col_g2:
-        st.markdown('<div class="field-group-title">02 · Proceso y Husillo</div>', unsafe_allow_html=True)
+        st.markdown('<div class="field-group-title">02 · Proceso y Rotación</div>', unsafe_allow_html=True)
         process_temp = st.number_input(
             "Temperatura del proceso [K]",
             min_value=290.0,
@@ -262,7 +262,7 @@ with st.form("maintenance_evaluation_form"):
             key="input_proc_temp",
         )
         st.markdown(
-            '<div class="param-hint">Temperatura interna en zona de corte (rango AI4I: 305.7 – 313.8 K).</div>',
+            '<div class="param-hint">Temperatura interna en zona de proceso (rango AI4I: 305.7 – 313.8 K).</div>',
             unsafe_allow_html=True,
         )
         rotational_speed = st.number_input(
@@ -273,7 +273,7 @@ with st.form("maintenance_evaluation_form"):
             key="input_rpm",
         )
         st.markdown(
-            '<div class="param-hint">Revoluciones por minuto del husillo principal (rango AI4I: 1.168 – 2.886 rpm).</div>',
+            '<div class="param-hint">Revoluciones por minuto del eje principal (rango AI4I: 1.168 – 2.886 rpm).</div>',
             unsafe_allow_html=True,
         )
 
@@ -288,7 +288,7 @@ with st.form("maintenance_evaluation_form"):
             key="input_torque",
         )
         st.markdown(
-            '<div class="param-hint">Esfuerzo de torsión aplicado durante el mecanizado (rango AI4I: 3.8 – 76.6 Nm).</div>',
+            '<div class="param-hint">Esfuerzo de torsión aplicado durante la operación (rango AI4I: 3.8 – 76.6 Nm).</div>',
             unsafe_allow_html=True,
         )
         tool_wear = st.number_input(
@@ -299,7 +299,7 @@ with st.form("maintenance_evaluation_form"):
             key="input_wear",
         )
         st.markdown(
-            '<div class="param-hint">Tiempo acumulado de desgaste en el filo (rango AI4I: 0 – 253 min).</div>',
+            '<div class="param-hint">Tiempo acumulado de desgaste en la herramienta (rango AI4I: 0 – 253 min).</div>',
             unsafe_allow_html=True,
         )
 

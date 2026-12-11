@@ -48,8 +48,48 @@ def load_dataset() -> pd.DataFrame:
 
 @st.cache_resource(show_spinner=False)
 def load_model():
-    """Carga el pipeline entrenado de scikit-learn desde disco."""
-    return joblib.load(MODEL_PATH)
+    """Carga el pipeline entrenado; si hay incompatibilidad de pickle entre SO/versiones, lo reconstruye de forma determinista."""
+    try:
+        model = joblib.load(MODEL_PATH)
+        sample = build_prediction_input("M", 299.3, 309.3, 1471, 46.0, 42)
+        _ = model.predict_proba(sample)
+        return model
+    except Exception:
+        from sklearn.compose import ColumnTransformer
+        from sklearn.ensemble import RandomForestClassifier
+        from sklearn.model_selection import train_test_split
+        from sklearn.pipeline import Pipeline
+        from sklearn.preprocessing import OneHotEncoder
+
+        df = load_dataset()
+        X = df[FEATURE_COLUMNS].copy()
+        y = df[TARGET_COLUMN].copy()
+        X_train, _, y_train, _ = train_test_split(
+            X, y, test_size=0.20, random_state=42, stratify=y
+        )
+        preprocessor = ColumnTransformer(
+            transformers=[
+                ("cat", OneHotEncoder(handle_unknown="ignore"), ["Type"]),
+                ("num", "passthrough", [c for c in FEATURE_COLUMNS if c != "Type"]),
+            ]
+        )
+        pipeline = Pipeline(
+            steps=[
+                ("preprocessor", preprocessor),
+                (
+                    "classifier",
+                    RandomForestClassifier(
+                        n_estimators=300,
+                        class_weight="balanced",
+                        min_samples_leaf=2,
+                        random_state=42,
+                        n_jobs=-1,
+                    ),
+                ),
+            ]
+        )
+        pipeline.fit(X_train, y_train)
+        return pipeline
 
 
 @st.cache_data(show_spinner=False)
@@ -666,7 +706,7 @@ def render_sidebar_brand() -> None:
     st.markdown(
         """
         <div class="sidebar-brand">
-            <div class="sidebar-brand-code">CNC · PREDICTIVE OPS</div>
+            <div class="sidebar-brand-code">INDUSTRIAL · PREDICTIVE OPS</div>
             <div class="sidebar-brand-title">Mantenimiento Preventivo</div>
             <div class="sidebar-brand-sub">AI4I 2020 · Random Forest · CRISP-ML(Q)</div>
         </div>
@@ -700,8 +740,8 @@ def render_home_hero(title: str, subtitle: str) -> None:
     if b64_img:
         media_block = (
             '<div class="cnc-frame">'
-            f'<img src="data:image/png;base64,{b64_img}" alt="Fresadora industrial CNC de 5 ejes" />'
-            '<div class="cnc-caption"><span>Fresa CNC · Telemetría operativa</span><span>AI4I 2020</span></div>'
+            f'<img src="data:image/png;base64,{b64_img}" alt="Maquinaria industrial instrumentada" />'
+            '<div class="cnc-caption"><span>Maquinaria industrial · Telemetría operativa</span><span>AI4I 2020</span></div>'
             "</div>"
         )
         grid_open = '<div class="home-grid"><div>'

@@ -21,7 +21,7 @@ render_hero(
     title="Problema y Datos",
     subtitle=(
         "Definición de la decisión preventiva, criterio de éxito medible y exploración estadística "
-        "sobre los 10.000 registros reales del dataset AI4I 2020."
+        "sobre los 10.000 registros reales del dataset AI4I 2020 de maquinaria industrial."
     ),
     tags=["UCI Machine Learning Repository", "10.000 registros × 14 columnas", "Tasa de fallas: 3,39 %"],
 )
@@ -39,7 +39,7 @@ with col_p1:
             <div class="panel-label">Necesidad y decisión operativa</div>
             <h4>Qué decisión apoya el sistema</h4>
             <p style="margin-bottom:0;">
-                Decidir con anticipación si una fresadora industrial CNC requiere <strong>programar inspección técnica y
+                Decidir con anticipación si un equipo industrial requiere <strong>programar inspección técnica y
                 mantenimiento preventivo</strong>, revisar sus parámetros operativos o continuar con el plan regular,
                 evitando tanto paradas no programadas por avería como reemplazos innecesarios por calendario fijo.
             </p>
@@ -105,7 +105,7 @@ with tab_dict:
             {"Variable": "Type", "Tipo": "Categórica (L, M, H)", "Rol en el modelo": "Entrada (1/6)", "Significado": "Calidad del producto: Low (L, ~60 %), Medium (M, ~30 %) o High (H, ~10 %)."},
             {"Variable": "Air temperature [K]", "Tipo": "Numérica (K)", "Rol en el modelo": "Entrada (2/6)", "Significado": "Temperatura ambiental alrededor de la máquina (~300 K)."},
             {"Variable": "Process temperature [K]", "Tipo": "Numérica (K)", "Rol en el modelo": "Entrada (3/6)", "Significado": "Temperatura interna del proceso (~10 K sobre la ambiental)."},
-            {"Variable": "Rotational speed [rpm]", "Tipo": "Numérica (rpm)", "Rol en el modelo": "Entrada (4/6)", "Significado": "Velocidad angular del husillo en revoluciones por minuto."},
+            {"Variable": "Rotational speed [rpm]", "Tipo": "Numérica (rpm)", "Rol en el modelo": "Entrada (4/6)", "Significado": "Velocidad angular de rotación del eje principal en revoluciones por minuto."},
             {"Variable": "Torque [Nm]", "Tipo": "Numérica (Nm)", "Rol en el modelo": "Entrada (5/6)", "Significado": "Par motor o fuerza de torsión aplicada durante el corte."},
             {"Variable": "Tool wear [min]", "Tipo": "Numérica (min)", "Rol en el modelo": "Entrada (6/6)", "Significado": "Desgaste acumulado en la herramienta de corte."},
             {"Variable": "Machine failure", "Tipo": "Binaria (0 / 1)", "Rol en el modelo": "Objetivo", "Significado": "Indica ocurrencia de falla (1 = Falla, 0 = Operación normal)."},

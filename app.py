@@ -1,4 +1,4 @@
-"""Aplicación principal Streamlit: Sistema Inteligente de Evaluación de Mantenimiento Preventivo en Fresadoras Industriales CNC."""
+"""Aplicación principal Streamlit: Sistema Inteligente de Evaluación de Mantenimiento Preventivo en Maquinaria Industrial."""
 
 import pandas as pd
 import streamlit as st
@@ -14,7 +14,7 @@ from utils import (
 )
 
 st.set_page_config(
-    page_title="Mantenimiento Preventivo CNC · CRISP-ML(Q)",
+    page_title="Mantenimiento Preventivo Industrial · CRISP-ML(Q)",
     page_icon=":material/precision_manufacturing:",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -26,7 +26,7 @@ def render_inicio() -> None:
     inject_custom_css()
 
     render_home_hero(
-        title="Sistema Inteligente de Evaluación de Mantenimiento Preventivo en Fresadoras Industriales CNC",
+        title="Sistema Inteligente de Evaluación de Mantenimiento Preventivo en Maquinaria Industrial",
         subtitle=(
             "Herramienta de apoyo a la toma de decisiones que estima el riesgo de falla a partir de variables "
             "operativas reales para definir cuándo programar una inspección técnica o mantenimiento preventivo."
@@ -52,10 +52,10 @@ def render_inicio() -> None:
             """
             <div class="panel">
                 <div class="panel-label">Necesidad que se resuelve</div>
-                <h4>Decisión oportuna de mantenimiento preventivo en planta CNC</h4>
+                <h4>Decisión oportuna de mantenimiento preventivo en planta industrial</h4>
                 <p style="margin-bottom:0;">
-                    Determinar antes de que ocurra una avería qué fresadora industrial requiere inspección técnica
-                    o mantenimiento preventivo según su temperatura, velocidad de husillo, torque y desgaste acumulado,
+                    Determinar antes de que ocurra una avería qué maquinaria industrial requiere inspección técnica
+                    o mantenimiento preventivo según su temperatura, velocidad de rotación, torque y desgaste acumulado,
                     reduciendo paradas no programadas y evitando recambios prematuros por calendario fijo.
                 </p>
             </div>
@@ -86,7 +86,7 @@ def render_inicio() -> None:
         <div class="arch-flow">
             <div class="arch-node">
                 <div class="arch-node-step">01 · Entrada</div>
-                <div class="arch-node-title">Parámetros CNC</div>
+                <div class="arch-node-title">Parámetros operativos</div>
                 <div class="arch-node-desc">Tipo de producto, temperaturas, RPM, torque y desgaste de herramienta.</div>
             </div>
             <div class="arch-node">
@@ -125,7 +125,7 @@ def render_inicio() -> None:
 
     render_crisp_q(
         "Fase 1 · Comprensión del Negocio y Alcance",
-        "Se verificó la alineación entre el objetivo de evaluación de mantenimiento preventivo en fresadoras CNC, el criterio de éxito medible definido y la exclusión de variables diagnósticas posteriores a la falla.",
+        "Se verificó la alineación entre el objetivo de evaluación de mantenimiento preventivo en maquinaria industrial, el criterio de éxito medible definido y la exclusión de variables diagnósticas posteriores a la falla.",
     )
 
 

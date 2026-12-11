@@ -1,4 +1,4 @@
-# Sistema Inteligente de Evaluación de Mantenimiento Preventivo en Fresadoras Industriales CNC
+# Sistema Inteligente de Evaluación de Mantenimiento Preventivo en Maquinaria Industrial
 
 **Autor:** Roy Gustavo Narvaez Aruquipa · **Asignatura:** Tecnologías Emergentes I (Unidad 4: Fundamentos de Machine Learning)
 
